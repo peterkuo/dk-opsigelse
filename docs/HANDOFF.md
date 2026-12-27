@@ -1,41 +1,58 @@
 # dk-opsigelse 接手紀錄
 
-## 施工前查核與適用條件
+## 專案定位與地區標記
+- **產品名稱**：DK Funktionær Notice（中文：丹麥白領法解約與退租期）
+- **Slug / Repo**：`dk-opsigelse` / `peterkuo/dk-opsigelse`（**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 directory-queue**）
+- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`data-region="DK"`**（Denmark）。
+- **語系政策**：Beta 期產品內文 UI 提供雙語 `da`（Dansk）＋ `en`（English），其餘首選語系自動回退 `en`；依 **R127** 將 `#language` 收折於「？」彈窗頂端，`<header>` 不設語系選單。`tools/directory-names.json` 已填齊全部 18 語系簡短在地名稱並註明 Denmark / DK（轉正式版摘除 `Beta` 前須依 `languages.md` 補齊全 18 語系 UI 與執行 `PERSONA-QA.md`）。
+- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首純文字低調顯示 `v001 · Beta by TaiOne`）。
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 核心功能、法規常數與雙導流
+- **純邏輯引擎（`calc.js`）**：
+  - 導出 `LAW_META = { region: 'DK', taxYear: '2025-2026', effectiveFrom: '2022-07-01', reviewDue: '2027-01-01', authority: 'Beskæftigelsesministeriet & Social- og Boligministeriet (Retsinformation)', officialUrl: 'https://www.retsinformation.dk/eli/lta/2017/1002' }`。
+  - 若系統日期超過 `reviewDue`，畫面顯示低調黃色警示條（`#lawReviewBanner`）提醒查核最新官方公告，但保持開放試算（R130）。
+  - 全數日期與月底夾緊運算採 `Date.UTC()` 免疫 DST 誤差；全數 DKK 金額採整數 øre 運算確保零尾差。
+- **核心計算**：
+  - 《Funktionærloven》§ 2 雇主依屆滿年資 1–6 個月月底到期預告期、下一次年資跳檔截止日警告、§ 2 stk. 6 雇員 1 個月（可選約定 2/3 個月）、§ 2 stk. 5 試用期 14 天、§ 5 stk. 2 120 天病假規則、§ 2a 12 年（1 個月）／17 年（3 個月）資遣費。
+  - 《Lejeloven》標準 3 個月租屋退租期（另含 1 個月單房 / 12 個月房東自用）、§ 11 提前 14 天交屋整修條款，以及「配合離職日之最晚退租通知截止日」連動推算。
+- **雙導流與免責（R110 / R053 / R130）**：
+  - `#moreApps` 固定於「？」彈窗底部（`#feedback` 旁），指向 `https://peterkuo.github.io/webApps/`。
+  - `#share` 收折於「？」彈窗頂端，僅分享工具標題與公開網址，不帶任何個人輸入參數。
+  - 結果區與「？」彈窗內皆齊備免責三要素（僅供本機試算／非正式法律意見／丹麥法規年度與來源）。
 
-## 預覽編號
+## 18 語系公開清單一句話自然簡介草稿（R040）
+- `en`: Calculate Denmark Funktionærloven employment notice periods (1–6 months, end of month), § 2a severance, and Lejeloven 3-month apartment notice offline.
+- `zh-TW`: 專為丹麥設計的離職與退租試算工具：依《Funktionærloven》推算 1–6 個月月底到期預告期與資遣費，並同步計算《Lejeloven》3 個月退租截止日。
+- `zh-CN`: 专为丹麦设计的离职与退租计算工具：按《Funktionærloven》推算 1–6 个月月底到期预告期与遣散费，并同步计算《Lejeloven》3 个月退租截止日。
+- `ja`: デンマークの白領法（Funktionærloven）による1〜6か月の月末解雇予告・退職金と、借家法（Lejeloven）の3か月退去通知期限をオフラインで試算できます。
+- `ko`: 덴마크 사무직 고용법(Funktionærloven) 1~6개월 말일 기준 해고 예고·퇴직금과 임대차법(Lejeloven) 3개월 퇴거 통보 기한을 오프라인으로 계산합니다.
+- `es`: Calcula sin conexión los preavisos laborales de fin de mes (1–6 meses, Funktionærloven), indemnización § 2a y el preaviso de alquiler de 3 meses (Lejeloven) en Dinamarca.
+- `pt`: Calcule offline os prazos de aviso prévio trabalhista (1–6 meses ao fim do mês, Funktionærloven), indenização § 2a e aviso de 3 meses de aluguel (Lejeloven) na Dinamarca.
+- `fr`: Calculez hors ligne les préavis de licenciement fin de mois (1–6 mois, Funktionærloven), l'indemnité § 2a et le préavis locatif de 3 mois (Lejeloven) au Danemark.
+- `de`: Berechnet offline Kündigungsfristen zum Monatsende (1–6 Monate nach Funktionærloven), Abfindung § 2a sowie die 3-Monats-Mietkündigungsfrist (Lejeloven) für Dänemark.
+- `it`: Calcola offline il preavviso lavorativo a fine mese (1–6 mesi, Funktionærloven), indennità § 2a e disdetta affitto di 3 mesi (Lejeloven) in Danimarca.
+- `ru`: Офлайн-расчёт сроков увольнения к концу месяца (1–6 мес., Funktionærloven), выходного пособия § 2a и 3-месячного уведомления об аренде (Lejeloven) в Дании.
+- `tr`: Danimarka Funktionærloven (ay sonu 1–6 ay) işten çıkarma ihbar süresi, § 2a tazminat ve Lejeloven 3 aylık kira fesih süresini çevrimdışı hesaplayın.
+- `ar`: احسب دون إنترنت مهل إخطار العمل في الدنمارك (1–6 أشهر حتى نهاية الشهر وفق Funktionærloven) ومكافأة § 2a ومهلة إخلاء السكن 3 أشهر وفق Lejeloven.
+- `hi`: डेनमार्क के Funktionærloven (माह के अंत तक 1–6 माह) नौकरी नोटिस, § 2a विच्छेद वेतन व Lejeloven 3-माह किराया नोटिस की ऑफ़लाइन गणना करें।
+- `bn`: ডেনমার্কের Funktionærloven (মাসের শেষে ১–৬ মাস) চাকরি ছাড়ার নোটিশ, § 2a সেভারেন্স ও Lejeloven ৩-মাসের বাসা ছাড়ার নোটিশ অফলাইনে হিসাব করুন।
+- `id`: Hitung offline masa pemberitahuan kerja Denmark (1–6 bulan akhir bulan, Funktionærloven), pesangon § 2a, dan pemberitahuan sewa 3 bulan (Lejeloven).
+- `vi`: Tính ngoại tuyến thời hạn báo nghỉ việc cuối tháng (1–6 tháng theo Funktionærloven), trợ cấp § 2a và báo trả nhà 3 tháng (Lejeloven) tại Đan Mạch.
+- `th`: คำนวณวันสิ้นสุดการจ้างงานแบบสิ้นเดือน (1–6 เดือน ตาม Funktionærloven) เงินชดเชย § 2a และแจ้งคืนห้องเช่า 3 เดือน (Lejeloven) ของเดนมาร์กแบบออฟไลน์
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+## 本機驗證與評審團 2.1 最終紀錄
+- **評審團 2.1（Jury 2.1）最終分數**：**`94 / 100`**（Round 1 `87` → 修復 2 項 P1＋3 項 P2 → Round 2 實看桌機 `1280×800` 與手機 `390×844` 截圖達成 **`94 / 100`，0 P0 / 0 P1**，合規底線 8/8 Pass）。
+- `node tools/icons.mjs`：PASS（產出定制日曆通知線條圖示 180/192/512 PNG）
+- `node tools/prepare-preview.mjs`：PASS（`Preview v001`，重建 `offline.html`）
+- `node --test tools/verify.mjs`：**21/21 PASS**（含 `LAW_META`、`reviewDue` 跨年度邊界、Funktionærloven § 2 全部年資跳檔日與閏年邊界、試用期 14 天與逾時回退、120 天病假、§ 2a 12/17 年資遣費、Lejeloven 3 個月與 § 11 14 天交屋、整數 øre、`da`+`en` 語系回退、18 語 `directory-names.json`、SW 預快取 `./calc.js`、雙導流白名單）
+- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs dk-opsigelse --strict`：**PASS（0 error, 0 warn）**
+- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs dk-opsigelse`：**PASS（8/8 gates）**
+- 無頭 Edge 雙端隔離實機量測：
+  - 桌機 `1280×800`：`scrollW=1280, scrollH=800, shRatio=1.00, headerH=44px`，雙欄一屏無捲動。
+  - 手機 `390×844`：`scrollW=390, scrollH=844, shRatio=1.00, headerH=47px, smallBtns=[], clippedTabs=[]`，Result 分頁 `shRatio=1.23`。
 
-## 歷史版本
-
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
-
-## 正式站瀏覽統計
-
-- 使用 taione 的 GoatCounter，限定正式站 /dk-opsigelse/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 dk-opsigelse 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+## GitHub 儲存庫與發布狀態
+- **本機 Git**：已初始化 `main` 分支並完成乾淨本機提交（`v001 · Beta`）。
+- **待辦（GH 單線解耦）**：**待 GH 發布員統一建倉（`peterkuo/dk-opsigelse`，Public）、推送 `main`、啟用 GitHub Pages（`main` `/` 根目錄）與投遞 `directory-queue`（標註 `data-region="DK"`、`Beta` 標籤）**。
+- **Local 測試清單**：已透過 `catalog.mjs --add dk-opsigelse "DK Funktionær Notice"` 登記。
+- **下一步**：轉正式版（移除 `Beta`）前須補齊全 18 語系 UI（`locales.js`）與執行 5 角色黑盒假人驗貨（`PERSONA-QA.md`）。

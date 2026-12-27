@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="DK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="dk-opsigelse — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Calculate Denmark Funktionærloven employment notice periods (1–6 months, end of month), § 2a severance pay, and Lejeloven 3-month apartment notice offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="dk-opsigelse">
-  <meta property="og:description" content="dk-opsigelse — a simple offline counter for phones, tablets and desktops.">
-  <title>dk-opsigelse</title>
+  <meta property="og:title" content="DK Funktionær Notice">
+  <meta property="og:description" content="Denmark Funktionærloven notice periods (1–6 months end-of-month), § 2a severance &amp; Lejeloven 3-month apartment notice calculator. 100% local &amp; offline.">
+  <title>DK Funktionær Notice</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,29 +25,260 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">dk-opsigelse</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main data-region="DK">
+    <header class="app-header">
+      <div class="brand">
+        <strong data-text="appTitle">DK Funktionær Notice</strong>
+        <span class="region-pill" dir="ltr">DK</span>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="law-review-banner" role="status" hidden>
+      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <div class="workspace">
+      <div class="left-col">
+        <nav class="tabs" role="tablist" aria-label="Calculator sections">
+          <button id="tabJob" type="button" role="tab" aria-selected="true" aria-controls="panelJob" data-text="tabJob">Job</button>
+          <button id="tabRent" type="button" role="tab" aria-selected="false" aria-controls="panelRent" data-text="tabRent">Apartment</button>
+          <button id="tabResult" type="button" role="tab" aria-selected="false" aria-controls="panelResult" data-text="tabResult">Summary</button>
+        </nav>
+
+        <button id="miniSummaryBtn" type="button" class="mini-summary" aria-label="Open full summary">
+          <span class="mini-summary-main">
+            <small id="miniSummaryLabel" data-text="miniResultPrefix">Last working day</small>
+            <strong id="miniSummaryValue" class="tabular" dir="ltr">—</strong>
+          </span>
+          <span class="mini-summary-cta" data-text="miniTapDetail">Details →</span>
+        </button>
+
+        <section id="panelJob" class="panel is-active" aria-labelledby="tabJob">
+          <div class="card form-card">
+            <div class="card-head">
+              <h1 class="card-title" data-text="jobCardTitle">Employment Notice (Funktionærloven)</h1>
+              <span class="badge-tag" data-text="regionBadge">DK Only</span>
+            </div>
+
+            <div class="field">
+              <span class="field-label" data-text="partyLabel">Who gives notice?</span>
+              <div class="seg-group" role="group" aria-labelledby="partyLabelText">
+                <span id="partyLabelText" class="sr-only" data-text="partyLabel">Who gives notice?</span>
+                <button id="partyEmployer" type="button" class="seg-btn is-selected" aria-pressed="true" data-text="partyEmployer">Employer terminates</button>
+                <button id="partyEmployee" type="button" class="seg-btn" aria-pressed="false" data-text="partyEmployee">Employee resigns</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span class="field-label" data-text="startDateLabel">Employment start date</span>
+                <input id="startDate" type="date" size="1" dir="ltr">
+              </label>
+              <label class="field">
+                <span class="field-label" data-text="noticeDateLabel">Notice given date</span>
+                <div class="date-row">
+                  <input id="noticeDate" type="date" size="1" dir="ltr">
+                  <button id="todayJobBtn" type="button" class="btn-chip" data-text="btnToday">Today</button>
+                </div>
+              </label>
+            </div>
+
+            <label class="field">
+              <span class="field-label" data-text="salaryLabel">Monthly gross salary (DKK, optional)</span>
+              <input id="monthlySalary" type="text" size="1" inputmode="decimal" autocomplete="off" placeholder="42.000,00" dir="ltr">
+            </label>
+
+            <p id="jobInputHint" class="inline-hint" role="status" hidden></p>
+
+            <details id="jobExceptions" class="exceptions-box">
+              <summary data-text="exceptionsTitle">Exceptions &amp; special clauses (Funktionærloven)</summary>
+              <div class="exceptions-body">
+                <div id="employerExceptions">
+                  <label class="check-row">
+                    <input id="probationCheck" type="checkbox">
+                    <span data-text="probationLabel">Written probation (§ 2, stk. 5 — 14 days within first 3 months)</span>
+                  </label>
+                  <label class="check-row">
+                    <input id="rule120Check" type="checkbox">
+                    <span data-text="rule120Label">120-day sick rule (§ 5, stk. 2 — 1 month end-of-month)</span>
+                  </label>
+                </div>
+                <div id="employeeExceptions" hidden>
+                  <label class="field">
+                    <span class="field-label" data-text="customEmpLabel">Contractual employee notice (§ 2, stk. 6)</span>
+                    <select id="customEmpMonths">
+                      <option value="1" data-text="customEmp1">1 month (Statutory default)</option>
+                      <option value="2" data-text="customEmp2">2 months (Written agreement)</option>
+                      <option value="3" data-text="customEmp3">3 months (Written agreement)</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </details>
+
+            <div class="action-row">
+              <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="btnLoadSample">Load example</button>
+              <button id="resetBtn" type="button" class="btn-ghost" data-text="btnReset">Reset</button>
+            </div>
+          </div>
+          <p class="disclaimer" id="jobDisclaimer"></p>
+        </section>
+
+        <section id="panelRent" class="panel" aria-labelledby="tabRent">
+          <div class="card form-card">
+            <div class="card-head">
+              <h2 class="card-title" data-text="rentCardTitle">Apartment Notice (Lejeloven)</h2>
+              <span class="badge-tag" data-text="regionBadge">DK Only</span>
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span class="field-label" data-text="rentNoticeDateLabel">Notice delivered to landlord</span>
+                <div class="date-row">
+                  <input id="rentNoticeDate" type="date" size="1" dir="ltr">
+                  <button id="todayRentBtn" type="button" class="btn-chip" data-text="btnToday">Today</button>
+                </div>
+              </label>
+              <label class="field">
+                <span class="field-label" data-text="rentMonthsLabel">Lease notice period</span>
+                <select id="rentMonthsSelect">
+                  <option value="3" data-text="rentMonths3">3 months (Standard apartment)</option>
+                  <option value="1" data-text="rentMonths1">1 month (Single room / § 170)</option>
+                  <option value="12" data-text="rentMonths12">12 months (Landlord own use / § 171)</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span class="field-label" data-text="monthlyRentLabel">Monthly rent (DKK, optional)</span>
+              <input id="monthlyRent" type="text" size="1" inputmode="decimal" autocomplete="off" placeholder="11.500,00" dir="ltr">
+            </label>
+
+            <label class="check-row">
+              <input id="moveOut14Check" type="checkbox">
+              <span data-text="rent14Label">§ 11 refurbishment clause: vacate 14 days before lease ends</span>
+            </label>
+            <p id="rent14Hint" class="muted-note" data-text="rent14Note" hidden></p>
+
+            <div class="action-row">
+              <button id="loadSampleRentBtn" type="button" class="btn-secondary" data-text="btnLoadSample">Load example</button>
+              <button id="resetRentBtn" type="button" class="btn-ghost" data-text="btnReset">Reset</button>
+            </div>
+          </div>
+          <p class="disclaimer" id="rentDisclaimer"></p>
+        </section>
+      </div>
+
+      <section id="panelResult" class="panel right-col" aria-labelledby="tabResult">
+        <div class="preview-actions">
+          <button id="copySummaryBtn" type="button" class="btn-primary">
+            <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="btnCopySummary">Copy summary</span>
+          </button>
+          <button id="printBtn" type="button" class="btn-secondary">
+            <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>
+            <span data-text="btnPrintA4">Print / A4</span>
+          </button>
+        </div>
+
+        <article id="noticeSheet" class="card sheet-card" aria-live="polite">
+          <div class="sheet-head">
+            <div>
+              <h2 class="sheet-title" data-text="resultSheetTitle">Notice &amp; Exit Summary</h2>
+              <p class="sheet-sub" data-text="docSubheading">Denmark · Funktionærloven &amp; Lejeloven</p>
+            </div>
+            <span id="noticeBadge" class="status-pill tabular" dir="ltr">4 mo.</span>
+          </div>
+
+          <div class="hero-outcomes">
+            <div class="outcome-box is-primary">
+              <span class="outcome-label" data-text="jobOutcomeLabel">Last working day (Employment)</span>
+              <strong id="outJobExitDate" class="outcome-date tabular" dir="ltr">—</strong>
+              <small id="outJobRule" class="outcome-sub"></small>
+            </div>
+            <div class="outcome-box">
+              <span class="outcome-label" data-text="rentOutcomeLabel">Lease ends (Last rent day)</span>
+              <strong id="outRentEndDate" class="outcome-date tabular" dir="ltr">—</strong>
+              <small id="outRentSub" class="outcome-sub tabular"></small>
+            </div>
+          </div>
+
+          <dl class="facts-grid tabular">
+            <div class="fact-item">
+              <dt data-text="noticePeriodLabel">Statutory notice</dt>
+              <dd id="factNoticePeriod" dir="ltr">—</dd>
+            </div>
+            <div class="fact-item">
+              <dt data-text="seniorityNoticeLabel">Seniority at notice</dt>
+              <dd id="factSeniorityNotice" dir="ltr">—</dd>
+            </div>
+            <div class="fact-item">
+              <dt data-text="seniorityExitLabel">Seniority at exit</dt>
+              <dd id="factSeniorityExit" dir="ltr">—</dd>
+            </div>
+            <div class="fact-item">
+              <dt data-text="severanceLabel">§ 2a Severance pay</dt>
+              <dd id="factSeverance" dir="ltr">—</dd>
+            </div>
+            <div class="fact-item">
+              <dt data-text="noticeSalaryLabel">Notice-period gross pay</dt>
+              <dd id="factNoticeSalary" dir="ltr">—</dd>
+            </div>
+            <div class="fact-item">
+              <dt data-text="keyHandoverLabel">Key handover / move-out</dt>
+              <dd id="factKeyHandover" dir="ltr">—</dd>
+            </div>
+          </dl>
+
+          <div id="jumpAlertBox" class="callout callout-info">
+            <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <div>
+              <strong data-text="nextJumpTitle">Notice threshold &amp; clause status</strong>
+              <p id="jumpAlertText"></p>
+            </div>
+          </div>
+
+          <div id="syncBox" class="callout callout-sync">
+            <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10z"/></svg>
+            <div>
+              <strong data-text="syncTitle">Job &amp; Apartment Coordination</strong>
+              <p id="syncMainText"></p>
+              <p id="syncSubText" class="muted-small"></p>
+            </div>
+          </div>
+
+          <p id="rule120NoteBox" class="rule-note" data-text="rule120Note" hidden></p>
+          <p class="disclaimer sheet-disclaimer" id="sheetDisclaimer"></p>
+        </article>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+
+    <div class="dialog-controls">
+      <label class="lang-row" for="language">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="share" type="button" data-text="share">Share tool</button>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="guide-section">
+      <h3 data-text="guideHeading">Danish Notice Rules (DK Only)</h3>
+      <p data-text="guideRule1"></p>
+      <p data-text="guideRule2"></p>
+      <p data-text="guideRule3"></p>
+      <p class="disclaimer" id="dialogDisclaimer"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,6 +300,7 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -77,6 +310,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>
